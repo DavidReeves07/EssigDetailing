@@ -278,13 +278,15 @@
   <div class="info">
     <h2>Book your detail</h2>
     <p>Send a request and we'll text you back with a quote and a time.</p>
-    <a class="line" href="tel:+10000000000"><span>☎</span>(000) 000-0000</a>
-    <a class="line" href="mailto:hello@example.com"><span>✉</span>hello@example.com</a>
+    <a class="line" href="tel:+18032015011"><span>☎</span>(803) 201-5011</a>
+    <a class="line" href="mailto:peterjessig@gmail.com"><span>✉</span>peterjessig@gmail.com</a>
     <div class="line"><span>⌖</span>Columbia, SC</div>
   </div>
-  <form name="booking" method="POST" data-netlify="true" netlify-honeypot="company">
-    <input type="hidden" name="form-name" value="booking">
-    <p class="hidden"><label>Leave blank <input name="company"></label></p>
+  <form id="booking" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="PASTE_WEB3FORMS_KEY_HERE">
+    <input type="hidden" name="subject" value="New booking request - C&amp;P Detailing">
+    <input type="hidden" name="from_name" value="C&amp;P Detailing website">
+    <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off">
     <div><label for="n">Name</label><input id="n" name="name" required></div>
     <div><label for="p">Phone</label><input id="p" name="phone" type="tel" required></div>
     <div class="full"><label for="v">Vehicle or aircraft</label><input id="v" name="vehicle" placeholder="e.g. 2021 Toyota RAV4 or Cessna 172"></div>
@@ -298,7 +300,8 @@
       </select></div>
     <div><label for="d">Preferred date</label><input id="d" name="date" type="date"></div>
     <div class="full"><label for="m">Address, airport or notes</label><textarea id="m" name="notes"></textarea></div>
-    <div class="full"><button class="btn" type="submit" style="width:100%">Request my detail</button></div>
+    <div class="full"><button class="btn" type="submit" style="width:100%">Request my detail</button>
+      <p id="form-status" style="margin-top:12px;font-size:15px;color:var(--muted)" aria-live="polite"></p></div>
   </form>
 </div></section>
 
@@ -307,5 +310,25 @@
   <span>Auto &amp; aircraft detailing · Columbia, SC</span>
 </div></footer>
 
+<script>
+document.getElementById('booking').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var form = this, status = document.getElementById('form-status'), btn = form.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Sending...'; status.textContent = '';
+  try {
+    var res = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
+    var data = await res.json();
+    if (data.success) {
+      form.reset();
+      status.style.color = '#7fd18b';
+      status.textContent = "Thanks! We got your request and will text you back with a quote and a time.";
+    } else { throw new Error(data.message); }
+  } catch (err) {
+    status.style.color = '#ff7b84';
+    status.textContent = 'Something went wrong. Please call or text (803) 201-5011.';
+  }
+  btn.disabled = false; btn.textContent = 'Request my detail';
+});
+</script>
 </body>
 </html>
